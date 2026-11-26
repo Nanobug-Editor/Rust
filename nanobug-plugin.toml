@@ -1,0 +1,39 @@
+name = "Rust"
+id = "rust"
+version = "0.3.5"
+description = "Cargo project information, Rust syntax highlighting, rust-analyzer completion, live diagnostics, hover and definitions, and rustfmt formatting."
+permissions = ["read_document", "read_project", "edit_document", "run_tool"]
+
+[engines]
+nanobug = "^0.1.0"
+
+[translations.zh-CN]
+description = "Cargo 项目信息、Rust 语法高亮、rust-analyzer 语义补全、实时诊断、定义详情与跳转、rustfmt 格式化。"
+
+[[modules]]
+id = "document"
+wasm = "nanobug_rust_plugin.wasm"
+rule = "detect.js"
+provides = ["document"]
+document_extensions = ["rs"]
+
+[[modules]]
+id = "complete"
+wasm = "nanobug_rust_plugin.wasm"
+rule = "detect.js"
+provides = ["complete", "diagnose", "definition", "hover"]
+document_extensions = ["rs"]
+rust_analyzer = true
+
+[[modules]]
+id = "format"
+wasm = "nanobug_rust_plugin.wasm"
+rule = "detect.js"
+provides = ["format"]
+document_extensions = ["rs"]
+
+[[commands]]
+id = "rust-project"
+title = "Rust project information"
+module = "complete"
+contexts = ["editor_normal", "explorer"]
