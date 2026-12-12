@@ -1,3 +1,4 @@
+; nanobug:rules {"members":[["function_item","*","impl_item"],["function_item","*","trait_item"],["function_signature_item","*","impl_item"],["function_signature_item","*","trait_item"]],"roles":[{"node":"!","parents":["macro_invocation"],"role":"macro"},{"parents":["attribute"],"node":"identifier","role":"attribute"},{"parents":["macro_invocation"],"field":"macro","role":"macro"},{"parents":["mod_item"],"node":"identifier","role":"module"},{"parents":["struct_item"],"field":"name","role":"struct"},{"parents":["trait_item"],"field":"name","role":"interface"},{"parents":["enum_item"],"field":"name","role":"enum"},{"parents":["enum_variant"],"field":"name","role":"enum_member"}]}
 ; Capture the syntax colors, fold bodies, and outline names needed by the editor.
 [
   "as" "async" "await" "break" "const" "continue" "dyn" "else" "enum"

@@ -1,0 +1,28 @@
+# Rust 语言支持
+
+打开 Cargo 工作区或单个 `.rs` 文件，即可使用语法高亮、代码折叠，以及列出函数、类型和模块的符号大纲。
+
+## 确认工作区
+
+打开包含工作区 `Cargo.toml` 的目录，运行 `:plugin rust-project` 查看当前 crate、工作区和工具链。输入 `:outline` 打开大纲，选中符号后按 `Enter` 跳转。
+
+## 试用语义补全
+
+在 Rust 函数中输入以下两行，把光标放在最后一个点号后面。
+
+```rust
+let label = String::from("Nanobug");
+label.
+```
+
+执行 `:complete` 查看 `String` 的方法。rust-analyzer 就绪后，在普通模式将光标移到符号上，按 `K` 查看签名和文档，按 `gd` 跳转到定义。输入 `:diagnose` 浏览诊断结果。
+
+## 本机工具
+
+为当前工具链安装 `rust-analyzer`、`rust-src` 和 `rustfmt`。使用 rustup 时，可在项目目录执行以下命令。
+
+```sh
+rustup component add rust-analyzer rust-src rustfmt
+```
+
+运行本机工具前，可用 `:trust` 查看项目的信任状态。输入 `:format` 格式化当前缓冲区，包括尚未保存的修改。语言服务器不可用时，仍可使用语法高亮、折叠、大纲和基础补全。

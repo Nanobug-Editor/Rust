@@ -6,8 +6,10 @@
 
 使用同级 `nanobug` 项目中的编辑器和插件运行时。将配套构建的 `Nanobug.exe` 和 `nanobug-plugin-runtime.exe` 放在同一目录运行。
 
-1. 在 Nanobug 里依次按 Space、Shift+P，切到 **3 Local ZIP**。
-2. 选 **Choose a local ZIP…**，在文件选择器中打开 `dist/nanobug-rust-plugin.zip`，确认读取当前文档和项目文件、编辑文本以及运行本机工具的权限。
+从本目录运行 `cargo run --locked --manifest-path ../nanobug/Cargo.toml --example package_plugins -- rust`，生成含英文 `README` 和中文 `README_zh` 的安装包。
+
+1. 在 Nanobug 里依次按 `Space`、`Shift+P`，按 `Z` 打开「本地 ZIP 安装」。
+2. 在文件选择器中打开 `dist/nanobug-rust-plugin.zip`，确认读取当前文档和项目文件、编辑文本以及运行本机工具的权限。
 3. 打开包含 `Cargo.toml` 的项目，或单独打开一个 `.rs` 文件。
 
 ## 使用

@@ -1,0 +1,28 @@
+# Rust for Nanobug
+
+Open a Cargo workspace or a single `.rs` file for syntax highlighting, folding and an outline of functions, types and modules.
+
+## Check the workspace
+
+Open the folder containing the workspace `Cargo.toml`. Run `:plugin rust-project` to check the current crate, workspace and toolchain. Run `:outline` and press `Enter` on a symbol to jump to it.
+
+## Try semantic completion
+
+Inside a Rust function, type the following lines and place the cursor after the final dot.
+
+```rust
+let label = String::from("Nanobug");
+label.
+```
+
+Run `:complete` to see methods on `String`. With rust-analyzer ready, try `K` on a symbol to read its signature and documentation, or `gd` to jump to its definition. Use `:diagnose` to browse reported problems.
+
+## Local tools
+
+Install `rust-analyzer`, `rust-src` and `rustfmt` for the active toolchain. With rustup, run this in the project directory.
+
+```sh
+rustup component add rust-analyzer rust-src rustfmt
+```
+
+Review project trust with `:trust` before enabling local tools. Run `:format` to format the current buffer, including unsaved edits. Syntax highlighting, folding, the outline and basic completions remain available without the language server.

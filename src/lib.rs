@@ -2,6 +2,7 @@
 
 #![cfg(any(test, target_arch = "wasm32"))]
 
+mod adapter;
 mod completion;
 mod project;
 
@@ -30,7 +31,7 @@ pub fn handle(input: Input) -> Output {
         } => format_error("Rustfmt formats whole files. Run :format in normal mode."),
         PluginEvent::Format {
             selection: None, ..
-        } if input.document.is_some() => wait(FORMAT, Service::Rustfmt),
+        } if input.document.is_some() => wait(FORMAT, Service::FormatLanguage {tool:"rustfmt".into()}),
         PluginEvent::Format { .. } => format_error("Open a Rust file to format it."),
         PluginEvent::Complete { offset } => Output {
             completion_items: document

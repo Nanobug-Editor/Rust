@@ -1,14 +1,21 @@
 name = "Rust"
 id = "rust"
-version = "0.3.5"
+version = "0.3.7"
 description = "Cargo project information, Rust syntax highlighting, rust-analyzer completion, live diagnostics, hover and definitions, and rustfmt formatting."
 permissions = ["read_document", "read_project", "edit_document", "run_tool"]
 
 [engines]
-nanobug = "^0.1.0"
+nanobug = "^0.1.1"
 
 [translations.zh-CN]
 description = "Cargo 项目信息、Rust 语法高亮、rust-analyzer 语义补全、实时诊断、定义详情与跳转、rustfmt 格式化。"
+
+[[languages]]
+filetype = "rust"
+extensions = ["rs"]
+grammar = "rust"
+comment = ["// ", ""]
+aliases = ["rs"]
 
 [[modules]]
 id = "document"
@@ -23,7 +30,31 @@ wasm = "nanobug_rust_plugin.wasm"
 rule = "detect.js"
 provides = ["complete", "diagnose", "definition", "hover"]
 document_extensions = ["rs"]
-rust_analyzer = true
+
+[modules.language_server]
+executable = "rust-analyzer"
+language = "rust"
+extensions = ["rs"]
+args = []
+environment = { RUSTUP_AUTO_INSTALL = "0" }
+
+[modules.language_server.client]
+initialization = { checkOnSave = true, diagnostics = { enable = true }, completion = { autoimport = { enable = false }, postfix = { enable = false } } }
+exclusions = [{ initialization = ["files.excludeDirs"], configuration = [], patterns = ["{}"] }]
+windows = { variables = ["CARGO_HOME", "RUSTUP_HOME"], directories = { CARGO_HOME = "bin" }, home_fallback = ".cargo/bin" }
+indexed_navigation = true
+full_sync = true
+declaration_field = "name"
+status_method = "experimental/serverStatus"
+experimental = { serverStatusNotification = true }
+diagnostic_refresh = true
+saved_sources = ["rustc", "clippy"]
+progress_prefix = "rust-analyzer/flycheck/"
+extra_types = ["unresolvedReference"]
+extra_modifiers = ["documentation", "injected", "attribute", "macro", "procMacro"]
+suppress_overlap = ["inactive-code"]
+hooks = ["diagnostic", "semantic", "status"]
+methods = ["experimental/parentModule", "experimental/runnables"]
 
 [[modules]]
 id = "format"
@@ -31,6 +62,13 @@ wasm = "nanobug_rust_plugin.wasm"
 rule = "detect.js"
 provides = ["format"]
 document_extensions = ["rs"]
+
+[modules.formatter]
+executable = "rustfmt"
+args = ["--emit", "stdout", "--color", "never"]
+extension = "rs"
+environment = { RUSTUP_AUTO_INSTALL = "0" }
+project_value = { filename = "Cargo.toml", section = "package", key = "edition", default = "2015", inherit = "workspace", inherited_path = ["workspace", "package", "edition"], argument = "--edition={}" }
 
 [[commands]]
 id = "rust-project"
