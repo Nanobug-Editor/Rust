@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "nanobug-rust-plugin"
-version = "0.3.7"
+version = "0.3.8"
 dependencies = [
  "glob",
  "nanobug-plugin-sdk",

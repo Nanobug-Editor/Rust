@@ -1,6 +1,6 @@
 name = "Rust"
 id = "rust"
-version = "0.3.7"
+version = "0.3.8"
 description = "Cargo project information, Rust syntax highlighting, rust-analyzer completion, live diagnostics, hover and definitions, and rustfmt formatting."
 permissions = ["read_document", "read_project", "edit_document", "run_tool"]
 
@@ -68,7 +68,7 @@ executable = "rustfmt"
 args = ["--emit", "stdout", "--color", "never"]
 extension = "rs"
 environment = { RUSTUP_AUTO_INSTALL = "0" }
-project_value = { filename = "Cargo.toml", section = "package", key = "edition", default = "2015", inherit = "workspace", inherited_path = ["workspace", "package", "edition"], argument = "--edition={}" }
+resolver = { filename = "Cargo.toml", choices = { "2015" = "--edition=2015", "2018" = "--edition=2018", "2021" = "--edition=2021", "2024" = "--edition=2024" } }
 
 [[commands]]
 id = "rust-project"

@@ -44,6 +44,10 @@
 
 保存时格式化默认关闭。打开项目中的 `.rs` 文件，进入 Rust 插件的 **Settings**，把 **Scope** 设为当前项目，切换 **Format .rs on save** 为 **On**，然后选 **Apply**。如果同时有多个格式化插件，可以用 **Use this formatter for .rs** 选定 Rust 插件。rustfmt 报错或超时时，编辑器会保存当前文本并在状态栏显示原因。
 
+从 0.3.8 起，`src/project/formatter.rs` 通过 SDK 的 `Request::Formatter` 读取项目内的 `Cargo.toml`。插件从目标文件所在目录向上查找包声明。`package.edition` 省略时使用 2015，`edition.workspace = true` 时按 `package.workspace` 指向的目录或最近的工作区读取 `workspace.package.edition`。找不到包时沿用 rustfmt 默认参数。插件只选择清单列出的 2015、2018、2021、2024，非法值、缺少继承来源和越界路径都会使本次格式化失败。
+
+启用保存时格式化后用 `Ctrl+S`。Vim 的 `:w 文件名` 保留写副本语义。已有 0.3.7 安装包通过宿主内置的适配器快照使用同一套解析逻辑。更新快照时在本仓库运行 `cargo build --offline --locked --target wasm32-unknown-unknown --release`，将产物 `nanobug_rust_plugin.wasm` 同步至同级编辑器仓库的 `plugins/languages/adapters/rust.wasm` 并重新构建运行时。
+
 ## 构建
 
 同级 `nanobug/plugins/sdk` 提供 Rust SDK。在插件目录运行以下 PowerShell 命令。

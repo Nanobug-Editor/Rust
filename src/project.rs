@@ -3,6 +3,7 @@
 use glob::{MatchOptions, Pattern};
 use nanobug_plugin_sdk::language::ProjectAncestors;
 use serde::Deserialize;
+pub(super) mod formatter;
 
 /// The Cargo fields needed for editor discovery.
 #[derive(Default, Deserialize)]

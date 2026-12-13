@@ -7,6 +7,7 @@ nanobug_plugin_sdk::export_language_adapter!(adapt);
 
 fn adapt(input: Value) -> Value {
     match input["hook"].as_str() {
+        Some("formatter") => json!(crate::project::formatter::resolve(input)),
         Some("status") => json!(nanobug_plugin_sdk::profiles::ServerStatus {
             ready: input["params"]["quiescent"].as_bool(),
         }),
