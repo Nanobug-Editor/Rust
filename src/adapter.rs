@@ -1,4 +1,5 @@
 //! Rust-specific diagnostics run in the plugin's isolated language adapter.
+use nanobug_plugin_sdk::language::adapter::DiagnosticResponse;
 use nanobug_plugin_sdk::language::{ByteRange, SyntaxKind};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -10,13 +11,13 @@ fn adapt(input: Value) -> Value {
             ready: input["params"]["quiescent"].as_bool(),
         }),
         Some("semantic") => semantic(&input).unwrap_or_default(),
-        Some("diagnostic") => entry(&input).unwrap_or_default(),
+        Some("diagnostic") => json!(entry(&input)),
         _ => Value::Null,
     }
 }
 
 /// Query the project model only when the unsaved syntax might be a renamed binary entry.
-fn entry(input: &Value) -> Option<Value> {
+fn entry(input: &Value) -> Option<DiagnosticResponse> {
     let document = json!({"uri":input["uri"]});
     let state = &input["state"];
     let result = &input["result"];
@@ -27,9 +28,11 @@ fn entry(input: &Value) -> Option<Value> {
             }
             let range = missing_entry_range(input)?;
             if input["cache"] != true {
-                return Some(
-                    json!({"method":"experimental/parentModule","params":{"textDocument":document,"position":{"line":0,"character":0}},"state":{"step":"parent","range":range}}),
-                );
+                return Some(DiagnosticResponse::follow_up(
+                    "experimental/parentModule",
+                    json!({"textDocument":document,"position":{"line":0,"character":0}}),
+                    json!({"step":"parent","range":range}),
+                ));
             }
             range
         }
@@ -46,10 +49,10 @@ fn entry(input: &Value) -> Option<Value> {
                             == Some("Cargo.toml")
                     })
             }) {
-                return Some(if links.is_empty() {
-                    json!({"item":null})
-                } else {
-                    json!({"item":null,"cache":false})
+                return Some(DiagnosticResponse {
+                    item: Some(Value::Null),
+                    cache: (!links.is_empty()).then_some(Value::Bool(false)),
+                    ..Default::default()
                 });
             }
             state["range"].clone()
@@ -63,24 +66,31 @@ fn entry(input: &Value) -> Option<Value> {
             };
             let binary = runs().any(|r| r["location"].is_null());
             let entry = runs().any(|r| !r["location"].is_null());
-            let mut reply = json!({"item":null});
+            let mut reply = DiagnosticResponse {
+                item: Some(Value::Null),
+                ..Default::default()
+            };
             if binary
                 || runnables.iter().any(|r| {
                     r["args"]["cargoArgs"][0] == "check" && r["args"]["cargoArgs"][1] == "--package"
                 })
             {
-                reply["cache"] = binary.into();
+                reply.cache = Some(binary.into());
             }
             if binary && !entry {
-                reply["item"] = json!({"range":state["range"],"severity":1,"code":"E0601","source":"nanobug","message":"`main` function not found in this binary crate"});
+                reply.item = Some(
+                    json!({"range":state["range"],"severity":1,"code":"E0601","source":"nanobug","message":"`main` function not found in this binary crate"}),
+                );
             }
             return Some(reply);
         }
         _ => return None,
     };
-    Some(
-        json!({"method":"experimental/runnables","params":{"textDocument":document},"state":{"step":"binary","range":range}}),
-    )
+    Some(DiagnosticResponse::follow_up(
+        "experimental/runnables",
+        json!({"textDocument":document}),
+        json!({"step":"binary","range":range}),
+    ))
 }
 
 fn missing_entry_range(input: &Value) -> Option<Value> {
@@ -282,7 +292,30 @@ fn semantic(input: &Value) -> Option<Value> {
 }
 
 #[test]
+fn diagnostic_continuation_preserves_range_and_can_clear_a_previous_item() {
+    let range = json!({"start":{"line":2,"character":4},"end":{"line":2,"character":7}});
+    let next = adapt(
+        json!({"hook":"diagnostic","state":{"step":"parent","range":range},
+        "result":[{"targetUri":"file:///workspace/Cargo.toml"}]}),
+    );
+    assert_eq!(next["method"], "experimental/runnables");
+    assert_eq!(next["state"]["range"], range);
+    let binary = |result| adapt(json!({"hook":"diagnostic","state":next["state"],"result":result}));
+    let error = binary(json!([{"args":{"cargoArgs":["run"]}}]));
+    assert_eq!(error["item"]["range"], range);
+    assert_eq!(error["cache"], true);
+    assert_eq!(binary(json!([])), json!({"item":null}));
+    assert!(adapt(json!({"hook":"diagnostic","cache":false})).is_null());
+}
+
+#[test]
 fn analyzer_reports_readiness_and_ignores_unknown_status() {
-    assert_eq!(adapt(json!({"hook":"status","params":{"quiescent":true}})),json!({"ready":true}));
-    assert_eq!(adapt(json!({"hook":"status","params":{"other":false}})),json!({"ready":null}));
+    assert_eq!(
+        adapt(json!({"hook":"status","params":{"quiescent":true}})),
+        json!({"ready":true})
+    );
+    assert_eq!(
+        adapt(json!({"hook":"status","params":{"other":false}})),
+        json!({"ready":null})
+    );
 }
